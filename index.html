@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 12 Business Studies P1 Self-Marking Quiz</title>
+  <style>
+    :root{
+      --dark:#111827;--bg:#f4f6f8;--card:#fff;--line:#d1d5db;--muted:#6b7280;
+      --blue:#2563eb;--green:#166534;--red:#991b1b;--amber:#92400e;
+      --soft-green:#dcfce7;--soft-red:#fee2e2;--soft-amber:#fef3c7;--soft-blue:#eff6ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#1f2937;line-height:1.45}
+    header{background:var(--dark);color:white;text-align:center;padding:24px 14px}
+    header h1{margin:0;font-size:1.45rem}
+    header p{margin:.5rem 0 0;color:#d1d5db}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 5px 16px rgba(17,24,39,.06);margin-bottom:14px}
+    .student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    label{display:block;font-weight:700;font-size:.85rem;margin-bottom:5px}
+    input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:.95rem}
+    input[type=text]:focus{outline:2px solid rgba(37,99,235,.22);border-color:var(--blue)}
+    .tabs,.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}
+    .tab{background:#e5e7eb;color:#111827}.tab.active{background:var(--blue);color:white}
+    .primary{background:var(--blue);color:white}.dark{background:#374151;color:white}.light{background:#e5e7eb;color:#111827}.danger{background:#b91c1c;color:white}
+    .score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .score-box{text-align:center;border:1px solid var(--line);border-radius:12px;background:#f9fafb;padding:10px}
+    .score-box strong{display:block;font-size:1.25rem}
+    .feedback-panel{background:var(--soft-blue);border:1px solid #bfdbfe;border-radius:12px;padding:12px;margin-top:10px}
+    h2{margin:18px 0 4px}.subtitle{margin:0 0 14px;color:var(--muted)}
+    .q-card{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+    .q-top{display:flex;gap:10px;align-items:flex-start}
+    .q-num{min-width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef2ff;color:#1e3a8a;font-weight:800}
+    .q-text{font-weight:700;flex:1}.tag{font-size:.75rem;color:#4b5563;background:#f3f4f6;border-radius:999px;padding:3px 8px;white-space:nowrap}
+    .answer-line{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+    .q-feedback{display:none;margin-top:9px;border-radius:10px;padding:9px;font-size:.92rem}
+    .correct{display:block;background:var(--soft-green);border:1px solid #86efac;color:var(--green)}
+    .wrong{display:block;background:var(--soft-red);border:1px solid #fecaca;color:var(--red)}
+    .blank{display:block;background:var(--soft-amber);border:1px solid #fde68a;color:var(--amber)}
+    .small{font-size:.88rem;color:var(--muted);margin-top:6px}
+    .manual{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+    .manual button{font-size:.8rem;padding:6px 9px}
+    @media(max-width:780px){.student-grid,.score-grid,.answer-line{grid-template-columns:1fr}.tag{display:none}}
+    @media print{
+      header,.tabs,.actions,.manual,.mark-one{display:none!important}
+      body{background:white}.wrap{max-width:100%;padding:0}.card,.q-card{box-shadow:none;break-inside:avoid}
+      .q-feedback{display:none!important} input{border:0;border-bottom:1px solid #000;border-radius:0}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Grade 12 Business Studies P1 Self-Marking Quiz</h1>
+  <p>One-word / phrase / one-sentence answers • Each batch is a separate quiz page</p>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="student-grid">
+      <div><label for="studentName">Student name</label><input id="studentName" type="text" placeholder="Enter name"></div>
+      <div><label for="className">Class / group</label><input id="className" type="text" placeholder="Optional"></div>
+      <div><label for="teacherName">Teacher</label><input id="teacherName" type="text" placeholder="Optional"></div>
+    </div>
+    <div class="small">The app marks with DBE keyword matching. Teacher can manually accept answers with unusual wording.</div>
+  </section>
+
+  <section class="card">
+    <div id="tabs" class="tabs"></div>
+    <div class="actions" style="margin-top:10px">
+      <button class="primary" onclick="markCurrentBatch()">Mark current page</button>
+      <button class="dark" onclick="markAllBatches()">Mark full quiz</button>
+      <button class="light" onclick="showMemo()">Show memo for page</button>
+      <button class="light" onclick="downloadCSV()">Export CSV</button>
+      <button class="light" onclick="window.print()">Print</button>
+      <button class="danger" onclick="resetQuiz()">Reset</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <strong>Results</strong>
+    <div id="scoreGrid" class="score-grid" style="margin-top:10px"></div>
+    <div id="overallFeedback" class="feedback-panel">Complete a page and click “Mark current page”.</div>
+  </section>
+
+  <section id="quizArea"></section>
+</main>
+
+<script>
+const batches = [{"title": "Batch 1: Easy Recall", "subtitle": "Basic DBE recall: Acts, strategies, HR terms and quality terms.", "questions": [{"question": "Name the Act that sets minimum conditions of employment.", "answers": ["bcea", "basic conditions of employment act"], "model": "BCEA / Basic Conditions of Employment Act", "category": "Legislation"}, {"question": "Name the Act that deals with workplace injuries and diseases.", "answers": ["coida", "compensation for occupational injuries and diseases"], "model": "COIDA", "category": "Legislation"}, {"question": "Name the Act that protects consumers from unfair business practices.", "answers": ["cpa", "consumer protection act"], "model": "CPA / Consumer Protection Act", "category": "Legislation"}, {"question": "Name the Act that promotes fair labour relations.", "answers": ["lra", "labour relations act"], "model": "LRA / Labour Relations Act", "category": "Legislation"}, {"question": "Name the Act that promotes equal opportunities in the workplace.", "answers": ["eea", "employment equity act"], "model": "EEA / Employment Equity Act", "category": "Legislation"}, {"question": "Name the Act that promotes skills development in South Africa.", "answers": ["sda", "skills development act"], "model": "SDA / Skills Development Act", "category": "Legislation"}, {"question": "What does BBBEE stand for?", "answers": ["broad based black economic empowerment", "broad-based black economic empowerment"], "model": "Broad-Based Black Economic Empowerment", "category": "Legislation"}, {"question": "Name ONE pillar of BBBEE.", "answers": ["ownership", "management control", "skills development", "enterprise and supplier development", "socio economic development", "preferential procurement"], "model": "Example: Ownership / Management control / Skills development / Enterprise and supplier development", "category": "Legislation"}, {"question": "Name ONE type of defensive strategy.", "answers": ["retrenchment", "divestiture", "divestment", "liquidation"], "model": "Retrenchment / Divestiture / Liquidation", "category": "Strategies"}, {"question": "Name ONE type of intensive strategy.", "answers": ["market penetration", "market development", "product development"], "model": "Market penetration / Market development / Product development", "category": "Strategies"}, {"question": "Name ONE type of integration strategy.", "answers": ["horizontal integration", "forward vertical integration", "backward vertical integration", "forward integration", "backward integration"], "model": "Horizontal / Forward vertical / Backward vertical integration", "category": "Strategies"}, {"question": "Name ONE type of diversification strategy.", "answers": ["horizontal diversification", "concentric diversification", "conglomerate diversification"], "model": "Horizontal / Concentric / Conglomerate diversification", "category": "Strategies"}, {"question": "What business environment is fully controlled by the business?", "answers": ["micro", "micro environment"], "model": "Micro environment", "category": "Business environments"}, {"question": "What business environment does the business have no control over?", "answers": ["macro", "macro environment"], "model": "Macro environment", "category": "Business environments"}, {"question": "Name ONE force of Porter’s Five Forces model.", "answers": ["power of buyers", "power of suppliers", "competitive rivalry", "threat of substitutes", "threat of new entrants", "barriers to entry", "buyers", "suppliers"], "model": "Example: Power of buyers / Power of suppliers / Competitive rivalry / Threat of substitutes / Threat of new entrants", "category": "Strategies"}, {"question": "Name the TWO components of job analysis.", "answers": ["job description and job specification", "job specification and job description"], "model": "Job description and job specification", "category": "HR"}, {"question": "What document describes the duties and responsibilities of a job?", "answers": ["job description"], "model": "Job description", "category": "HR"}, {"question": "What document describes the qualifications and skills needed for a job?", "answers": ["job specification"], "model": "Job specification", "category": "HR"}, {"question": "Name ONE source of internal recruitment.", "answers": ["noticeboard", "business noticeboard", "intranet", "internal email", "staff recommendation", "succession planning"], "model": "Example: Noticeboard / Intranet / Internal email / Staff recommendation", "category": "HR"}, {"question": "Name ONE source of external recruitment.", "answers": ["recruitment agency", "employment agency", "newspaper", "social media", "internet", "website", "word of mouth", "professional association"], "model": "Example: Recruitment agency / Newspaper / Social media / Website", "category": "HR"}, {"question": "What is the process of finding suitable candidates called?", "answers": ["recruitment"], "model": "Recruitment", "category": "HR"}, {"question": "What is the process of choosing the best candidate called?", "answers": ["selection"], "model": "Selection", "category": "HR"}, {"question": "Name ONE example of a fringe benefit.", "answers": ["medical aid", "pension", "provident fund", "funeral benefit", "housing allowance", "car allowance", "travel allowance", "bonus", "staff discount", "cell phone allowance"], "model": "Example: Medical aid / Pension / Provident fund / Bonus / Allowance", "category": "HR"}, {"question": "Name ONE salary determination method.", "answers": ["time related", "time-related", "piecemeal", "piece meal", "piece-meal"], "model": "Time-related or piecemeal", "category": "HR"}, {"question": "Name ONE aspect that should be included in an employment contract.", "answers": ["personal details", "job title", "job description", "job specification", "date of employment", "place of work", "hours of work", "remuneration", "salary", "benefits", "leave", "deductions", "termination", "probation", "signatures"], "model": "Example: Job title / Hours of work / Remuneration / Leave / Signatures", "category": "HR"}, {"question": "What is the process of introducing a new employee to the business called?", "answers": ["induction"], "model": "Induction", "category": "HR"}, {"question": "Name ONE step of the PDCA model.", "answers": ["plan", "do", "check", "act", "analyse", "analyze"], "model": "Plan / Do / Check / Act", "category": "Quality"}, {"question": "What is the difference between quality control and quality assurance in one sentence?", "answers": ["control final product assurance process", "control checks final product assurance checks during", "quality control inspects final product quality assurance checks process"], "model": "Quality control checks final products; quality assurance checks during the process to prevent defects.", "category": "Quality"}, {"question": "Name ONE TQM element.", "answers": ["continuous skills development", "education and training", "total client satisfaction", "total customer satisfaction", "adequate financing and capacity", "monitoring and evaluation", "continuous improvement", "total involvement", "top management involvement"], "model": "Example: Continuous skills development / Total customer satisfaction / Adequate financing and capacity / Monitoring and evaluation", "category": "Quality"}, {"question": "Name ONE business function that can have quality indicators.", "answers": ["production", "purchasing", "financial", "administration", "general management", "marketing", "public relations", "human resources"], "model": "Example: Production / Purchasing / Financial / Administration / General management", "category": "Quality"}]}, {"title": "Batch 2: Medium Application", "subtitle": "Apply terms to mini scenarios. Learners must identify the correct concept.", "questions": [{"question": "A business sells existing products in a new market. Name the intensive strategy.", "answers": ["market development"], "model": "Market development", "category": "Strategies"}, {"question": "A business sells more of its existing products in its current market. Name the intensive strategy.", "answers": ["market penetration"], "model": "Market penetration", "category": "Strategies"}, {"question": "A business introduces new products into its current market. Name the intensive strategy.", "answers": ["product development"], "model": "Product development", "category": "Strategies"}, {"question": "A bakery buys a wheat farm. Name the integration strategy.", "answers": ["backward vertical integration", "backward integration"], "model": "Backward vertical integration", "category": "Strategies"}, {"question": "A manufacturer buys a retailer to sell directly to customers. Name the integration strategy.", "answers": ["forward vertical integration", "forward integration"], "model": "Forward vertical integration", "category": "Strategies"}, {"question": "A furniture business adds curtains to its product range. Name the diversification strategy.", "answers": ["horizontal diversification", "concentric diversification"], "model": "Horizontal diversification / Concentric diversification if related", "category": "Strategies"}, {"question": "A dairy farm opens a petrol station. Name the diversification strategy.", "answers": ["conglomerate diversification"], "model": "Conglomerate diversification", "category": "Strategies"}, {"question": "A business sells unproductive assets to pay off debt. Name the defensive strategy.", "answers": ["divestiture", "divestment"], "model": "Divestiture", "category": "Strategies"}, {"question": "A business dismisses workers because it cannot afford salaries. Name the defensive strategy.", "answers": ["retrenchment"], "model": "Retrenchment", "category": "Strategies"}, {"question": "A business closes down completely. Name the defensive strategy.", "answers": ["liquidation"], "model": "Liquidation", "category": "Strategies"}, {"question": "High interest rates are a challenge under which PESTLE factor?", "answers": ["economic", "economical"], "model": "Economic factor", "category": "Business environments"}, {"question": "New technology that a business cannot afford is a challenge under which PESTLE factor?", "answers": ["technological", "technology"], "model": "Technological factor", "category": "Business environments"}, {"question": "Low-income customers who cannot afford products are a challenge under which PESTLE factor?", "answers": ["social"], "model": "Social factor", "category": "Business environments"}, {"question": "Pollution laws and waste disposal rules fall under which PESTLE factor?", "answers": ["environmental", "legal"], "model": "Environmental factor, or legal if the question focuses on laws", "category": "Business environments"}, {"question": "A business must register with the NCR before giving loans. Which Act is involved?", "answers": ["nca", "national credit act"], "model": "National Credit Act / NCA", "category": "Legislation"}, {"question": "A business advertises a vacancy on its noticeboard. Is this internal or external recruitment?", "answers": ["internal", "internal recruitment"], "model": "Internal recruitment", "category": "HR"}, {"question": "A business uses recruitment agencies to find workers. Is this internal or external recruitment?", "answers": ["external", "external recruitment"], "model": "External recruitment", "category": "HR"}, {"question": "A worker is paid according to the number of hours worked. Name the salary method.", "answers": ["time related", "time-related", "time related salary"], "model": "Time-related salary", "category": "HR"}, {"question": "A worker is paid according to the number of units produced. Name the salary method.", "answers": ["piecemeal", "piece meal", "piece-meal", "piece meal salary"], "model": "Piecemeal salary", "category": "HR"}, {"question": "A new employee receives a tour of the premises. Which HR activity is this part of?", "answers": ["induction", "induction programme"], "model": "Induction", "category": "HR"}, {"question": "A manager checks references before appointing a candidate. Which HR procedure is this?", "answers": ["selection", "selection procedure"], "model": "Selection procedure", "category": "HR"}, {"question": "A business explains terms and conditions before an employee signs. Which HR document is involved?", "answers": ["employment contract", "contract"], "model": "Employment contract", "category": "HR"}, {"question": "A business gives medical aid, pension and bonuses to employees. What are these called?", "answers": ["fringe benefits", "benefits", "employee benefits"], "model": "Fringe benefits", "category": "HR"}, {"question": "Checks are done during and after production. Is this quality control or quality assurance?", "answers": ["quality assurance", "assurance"], "model": "Quality assurance", "category": "Quality"}, {"question": "Finished products are inspected before being sold. Is this quality control or quality assurance?", "answers": ["quality control", "control"], "model": "Quality control", "category": "Quality"}, {"question": "The business plans a change before testing it. Which PDCA step is this?", "answers": ["plan"], "model": "Plan", "category": "Quality"}, {"question": "The business implements the change on a small scale. Which PDCA step is this?", "answers": ["do"], "model": "Do", "category": "Quality"}, {"question": "The business uses data to see if the change worked. Which PDCA step is this?", "answers": ["check", "analyse", "analyze"], "model": "Check / Analyse", "category": "Quality"}, {"question": "The business implements the improvement on a wider scale. Which PDCA step is this?", "answers": ["act"], "model": "Act", "category": "Quality"}, {"question": "Small groups of employees meet to solve quality problems. What are these groups called?", "answers": ["quality circles", "quality circle"], "model": "Quality circles", "category": "Quality"}]}, {"title": "Batch 3: Harder DBE-Style Short Answers", "subtitle": "Short DBE theory answers. One clear sentence is enough.", "questions": [{"question": "Give ONE reason why the BCEA protects employees.", "answers": ["prevents exploitation", "minimum conditions", "working hours", "leave", "employment contract", "overtime"], "model": "It sets minimum conditions and prevents labour exploitation.", "category": "Legislation"}, {"question": "Give ONE purpose of the Labour Relations Act.", "answers": ["collective bargaining", "fair labour practice", "ccma", "labour peace", "dispute resolution", "workplace forums"], "model": "Example: It promotes collective bargaining / fair labour practices / dispute resolution.", "category": "Legislation"}, {"question": "State ONE right of employees in terms of the LRA.", "answers": ["join a trade union", "legal strike", "refer disputes to ccma", "workplace forum", "trade union representative"], "model": "Example: Employees may join a trade union or take part in a legal strike.", "category": "Legislation"}, {"question": "State ONE right of employers in terms of the LRA.", "answers": ["lock out", "legal lockout", "dismiss after fair procedure", "employer organisation", "compensation for unprotected strike"], "model": "Example: Employers may lock out employees legally during disputes.", "category": "Legislation"}, {"question": "Give ONE way businesses can comply with the EEA.", "answers": ["equal representation", "employment equity plan", "affirmative action", "avoid discrimination", "equal pay", "submit report", "diversity"], "model": "Example: Prepare and implement an employment equity plan.", "category": "Legislation"}, {"question": "Give ONE penalty for non-compliance with the EEA.", "answers": ["fine", "labour court", "compliance order", "penalty", "legal action"], "model": "Example: The business may be fined or taken to the Labour Court.", "category": "Legislation"}, {"question": "Give ONE purpose of the Skills Development Act.", "answers": ["develop skills", "improve productivity", "learnerships", "training", "skills development", "employment opportunities"], "model": "Example: It develops the skills of the South African workforce.", "category": "Legislation"}, {"question": "Give ONE role of SETAs in supporting the SDA.", "answers": ["develop sector skills plans", "approve workplace skills plans", "pay grants", "register learnerships", "monitor training", "allocate grants"], "model": "Example: SETAs develop sector skills plans or register learnerships.", "category": "Legislation"}, {"question": "Give ONE way businesses can comply with the CPA.", "answers": ["honest advertising", "clear information", "safe products", "honour warranties", "fair prices", "allow returns", "no misleading information"], "model": "Example: Provide clear product information and avoid misleading advertising.", "category": "Legislation"}, {"question": "State ONE consumer right in terms of the CPA.", "answers": ["right to choose", "privacy", "fair and honest dealings", "disclosure", "information", "safety", "fair value", "good quality"], "model": "Example: Right to choose / right to information / right to fair and honest dealings.", "category": "Legislation"}, {"question": "State ONE consumer right in terms of the NCA.", "answers": ["apply for credit", "information in plain language", "access credit records", "challenge credit records", "debt counselling", "confidentiality"], "model": "Example: Right to information in plain language / right to access credit records.", "category": "Legislation"}, {"question": "Give ONE positive impact of COIDA on businesses.", "answers": ["no civil claims", "compensation fund", "protects employer", "promotes safety", "reduces legal costs"], "model": "Example: Employers are protected from civil claims if they comply with COIDA.", "category": "Legislation"}, {"question": "Give ONE implication of BBBEE ownership for businesses.", "answers": ["black ownership", "shares to black people", "ownership by designated groups", "equity ownership"], "model": "Example: Businesses should promote black ownership or shareholding.", "category": "Legislation"}, {"question": "Give ONE implication of BBBEE management control for businesses.", "answers": ["black managers", "board of directors", "decision making", "senior management", "representation"], "model": "Example: Businesses should appoint black people in management or decision-making positions.", "category": "Legislation"}, {"question": "Give ONE step in strategy evaluation.", "answers": ["examine underlying basis", "compare expected with actual", "corrective action", "determine reasons for deviations", "set control dates", "follow up", "analyse impact"], "model": "Example: Compare expected performance with actual performance.", "category": "Strategies"}, {"question": "Give ONE reason why businesses should follow the correct selection procedure.", "answers": ["appoint suitable candidate", "avoid fruitless expenditure", "fair process", "best candidate", "reduce costs"], "model": "Example: To appoint the most suitable candidate and avoid fruitless expenditure.", "category": "HR"}, {"question": "State ONE step in the selection procedure.", "answers": ["screen applications", "shortlist", "check references", "interview", "testing", "make final selection", "offer employment", "inform unsuccessful applicants"], "model": "Example: Screen applications / shortlist candidates / check references / conduct interviews.", "category": "HR"}, {"question": "Give ONE advantage of internal recruitment.", "answers": ["cheaper", "quicker", "improves morale", "promotion", "employees know business", "reliable information"], "model": "Example: It is cheaper and improves employee morale through promotion opportunities.", "category": "HR"}, {"question": "Give ONE disadvantage of internal recruitment.", "answers": ["limits new ideas", "conflict", "creates another vacancy", "resentment", "no new skills"], "model": "Example: It may limit new ideas and create conflict among employees.", "category": "HR"}, {"question": "Give ONE advantage of external recruitment.", "answers": ["new ideas", "larger pool", "new skills", "fresh perspective", "more candidates"], "model": "Example: It brings new ideas and a wider pool of candidates.", "category": "HR"}, {"question": "Give ONE disadvantage of external recruitment.", "answers": ["expensive", "time consuming", "long induction", "unknown candidate", "may demotivate internal staff"], "model": "Example: It can be expensive and time-consuming.", "category": "HR"}, {"question": "State ONE role of the interviewer before the interview.", "answers": ["prepare venue", "inform candidates", "prepare questions", "read cv", "plan programme", "notify panel"], "model": "Example: Prepare the venue and develop interview questions.", "category": "HR"}, {"question": "State ONE role of the interviewer during the interview.", "answers": ["ask questions", "listen", "take notes", "explain purpose", "make candidate feel at ease", "allocate equal time"], "model": "Example: Ask relevant questions and take notes.", "category": "HR"}, {"question": "Give ONE legal requirement of an employment contract.", "answers": ["terms and conditions explained", "read before signing", "voluntary agreement", "both parties sign", "comply with bcea", "not illegal"], "model": "Example: Terms and conditions must be explained and both parties must sign voluntarily.", "category": "HR"}, {"question": "Give ONE reason for termination of an employment contract.", "answers": ["dismissal", "retrenchment", "resignation", "retirement", "incapacity", "contract expires", "mutual agreement"], "model": "Example: Resignation / dismissal / retrenchment / retirement / contract expiry.", "category": "HR"}, {"question": "Give ONE benefit of induction for businesses.", "answers": ["settle quickly", "reduces anxiety", "improves productivity", "reduces turnover", "understand rules", "know duties"], "model": "Example: New employees settle quickly and become productive sooner.", "category": "HR"}, {"question": "State ONE aspect that should be included in an induction programme.", "answers": ["tour of premises", "overview of business", "introduction to colleagues", "safety rules", "policies", "duties", "conditions of employment"], "model": "Example: Tour of premises / safety rules / duties and responsibilities.", "category": "HR"}, {"question": "Give ONE positive impact of fringe benefits on businesses.", "answers": ["attract skilled employees", "reduce turnover", "improve morale", "increase productivity", "loyalty", "business image"], "model": "Example: They attract skilled employees and reduce staff turnover.", "category": "HR"}, {"question": "Give ONE negative impact of fringe benefits on businesses.", "answers": ["expensive", "administration", "conflict", "unfair distribution", "costly"], "model": "Example: They can be expensive and increase administration costs.", "category": "HR"}, {"question": "Give ONE implication of the EEA on the human resources function.", "answers": ["affirmative action", "avoid discrimination", "fair appointment", "equal opportunity", "employment equity plan", "diverse workforce"], "model": "Example: HR must implement affirmative action and avoid discriminatory appointments.", "category": "HR"}]}, {"title": "Batch 4: Quality of Performance Bonus", "subtitle": "Extra high-priority page for May/June 2026 Quality of Performance preparation.", "questions": [{"question": "Give ONE quality indicator of the production function.", "answers": ["use machinery optimally", "quality raw materials", "meet specifications", "avoid wastage", "lowest possible cost", "maintain equipment", "produce quality goods"], "model": "Example: Use machinery optimally and produce goods according to specifications.", "category": "Quality"}, {"question": "Give ONE quality indicator of the purchasing function.", "answers": ["buy in bulk", "reliable suppliers", "orders timeously", "stock control", "optimum stock levels", "quality raw materials", "follow up orders"], "model": "Example: Select reliable suppliers and buy quality raw materials at reasonable prices.", "category": "Quality"}, {"question": "Give ONE quality indicator of the financial function.", "answers": ["draw up budgets", "keep records up to date", "financial control", "analyse profitability", "cash flow", "credit policy", "financial statements"], "model": "Example: Draw up budgets and keep financial records up to date.", "category": "Quality"}, {"question": "Give ONE quality indicator of the administration function.", "answers": ["handle information quickly", "accurate records", "safe storage", "reliable data", "information available", "filing system"], "model": "Example: Keep accurate records and make reliable information available timeously.", "category": "Quality"}, {"question": "Give ONE quality indicator of the general management function.", "answers": ["vision and mission", "effective communication", "planning", "organising", "leading", "controlling", "strategic decisions"], "model": "Example: Communicate the vision and mission clearly and coordinate business activities.", "category": "Quality"}, {"question": "Give ONE quality indicator of the public relations function.", "answers": ["press releases", "positive image", "stakeholder communication", "media relations", "business image"], "model": "Example: Provide regular press releases and maintain a positive business image.", "category": "Quality"}, {"question": "Explain quality management in one sentence.", "answers": ["tools and techniques", "improve quality", "quality processes", "quality standards"], "model": "Quality management uses tools and techniques to improve products, services and processes.", "category": "Quality"}, {"question": "Explain quality performance in one sentence.", "answers": ["performance of each function", "business functions contribute", "quality contribution", "business success"], "model": "Quality performance is how well each business function contributes to quality and business success.", "category": "Quality"}, {"question": "Explain quality assurance in one sentence.", "answers": ["during and after", "prevents defects", "right first time", "every stage"], "model": "Quality assurance checks processes during and after production to prevent defects.", "category": "Quality"}, {"question": "Explain quality control in one sentence.", "answers": ["final product", "finished products", "inspect", "required standards"], "model": "Quality control inspects finished products to ensure they meet required standards.", "category": "Quality"}, {"question": "State ONE benefit of a good quality management system.", "answers": ["customer satisfaction", "productivity", "efficient resources", "competitive advantage", "improved image", "profitability", "market share"], "model": "Example: It improves customer satisfaction, productivity and the business image.", "category": "Quality"}, {"question": "Give ONE way TQM can reduce the cost of quality.", "answers": ["quality circles", "avoid duplication", "train employees", "work with suppliers", "maintenance programmes", "share responsibility", "improve communication"], "model": "Example: Use quality circles or work closely with suppliers to reduce defects.", "category": "Quality"}, {"question": "Give ONE impact of poor TQM implementation.", "answers": ["poor quality", "decline in productivity", "bad image", "loss of customers", "decline in sales", "high staff turnover", "defects"], "model": "Example: Poor quality products can damage the business image and reduce sales.", "category": "Quality"}, {"question": "Give ONE role of quality circles.", "answers": ["solve problems", "suggest solutions", "improve processes", "reduce waste", "improve communication", "improve quality"], "model": "Example: Quality circles solve quality problems and suggest improvements.", "category": "Quality"}, {"question": "Give ONE advantage of adequate financing and capacity as a TQM element.", "answers": ["test everything", "prevent errors", "buy quality raw materials", "fund research", "market research", "quality equipment"], "model": "Example: Large businesses can buy quality raw materials and test processes before implementation.", "category": "Quality"}, {"question": "Give ONE disadvantage of inadequate monitoring and evaluation of quality processes.", "answers": ["defects not detected", "poor quality", "errors continue", "waste", "customer complaints"], "model": "Example: Defects may not be detected and poor-quality products may reach customers.", "category": "Quality"}, {"question": "State ONE reason why continuous skills development improves quality.", "answers": ["employees gain skills", "better performance", "fewer mistakes", "improved knowledge", "customer satisfaction"], "model": "Example: Employees gain skills and make fewer mistakes.", "category": "Quality"}, {"question": "State ONE possible disadvantage of continuous skills development for large businesses.", "answers": ["trained employees leave", "expensive", "hard to monitor", "poor communication", "demotivation"], "model": "Example: Trained employees may leave for better jobs.", "category": "Quality"}, {"question": "Give ONE advantage of total client/customer satisfaction.", "answers": ["customer loyalty", "higher sales", "profitability", "positive image", "competitive advantage", "retention"], "model": "Example: It increases customer loyalty and profitability.", "category": "Quality"}, {"question": "Give ONE disadvantage of poor customer satisfaction.", "answers": ["loss of customers", "bad image", "lower sales", "complaints", "returns"], "model": "Example: Customers may leave and sales may decline.", "category": "Quality"}, {"question": "Why should businesses work closely with suppliers to improve quality?", "answers": ["better raw materials", "quality raw materials", "fewer defects", "improve standards", "reliable supply"], "model": "To obtain better-quality raw materials and reduce defects.", "category": "Quality"}, {"question": "Why should businesses conduct regular training to improve quality?", "answers": ["employees understand quality", "improve skills", "fewer mistakes", "better performance"], "model": "Training improves employee skills and helps them understand quality standards.", "category": "Quality"}, {"question": "Why should businesses avoid duplication of tasks in quality management?", "answers": ["reduce cost", "save time", "efficiency", "avoid waste", "reduce duplication"], "model": "To save time, reduce waste and lower quality costs.", "category": "Quality"}, {"question": "Why should businesses implement maintenance programmes?", "answers": ["avoid breakdowns", "prevent defects", "reduce downtime", "improve quality", "reduce costs"], "model": "To avoid equipment breakdowns and prevent defects.", "category": "Quality"}, {"question": "Why should businesses use customer surveys?", "answers": ["measure satisfaction", "understand needs", "market research", "customer feedback", "improve products"], "model": "To measure customer satisfaction and understand customer needs.", "category": "Quality"}, {"question": "Why should businesses monitor quality processes regularly?", "answers": ["detect errors", "correct deviations", "prevent defects", "maintain standards", "improve quality"], "model": "To detect errors early and correct deviations from quality standards.", "category": "Quality"}, {"question": "Why should employees be involved in quality improvement?", "answers": ["total involvement", "better ideas", "morale", "responsibility", "commitment"], "model": "Employees can suggest improvements and take responsibility for quality.", "category": "Quality"}, {"question": "How can quality circles improve employee morale?", "answers": ["involvement", "participation", "decision making", "valued", "teamwork"], "model": "They involve employees in problem-solving and make them feel valued.", "category": "Quality"}, {"question": "Why can poor quality damage a business image?", "answers": ["defective products", "customer complaints", "returns", "bad reputation", "loss of trust"], "model": "Defective products lead to complaints, returns and loss of customer trust.", "category": "Quality"}, {"question": "Why is quality important for competitiveness?", "answers": ["attract customers", "customer loyalty", "better products", "competitive advantage", "market share"], "model": "Quality gives the business a competitive advantage and helps retain customers.", "category": "Quality"}]}];
+let current = 0;
+let manualMarks = {};
+
+function norm(s){
+  return (s || "").toLowerCase()
+    .replace(/[’']/g,"")
+    .replace(/&/g," and ")
+    .replace(/[^a-z0-9\s-]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function id(b,q){return `b${b}q${q}`}
+function ansId(b,q){return `ans-${id(b,q)}`}
+function fbId(b,q){return `fb-${id(b,q)}`}
+function isCorrect(user, accepts){
+  const u = norm(user);
+  if(!u) return false;
+  return accepts.some(a => {
+    const x = norm(a);
+    return u === x || u.includes(x) || x.includes(u);
+  });
+}
+function renderTabs(){
+  const tabs=document.getElementById("tabs");
+  tabs.innerHTML="";
+  batches.forEach((b,i)=>{
+    const btn=document.createElement("button");
+    btn.className="tab"+(i===current?" active":"");
+    btn.textContent=`Page ${i+1}: ${b.title.replace(/^Batch \d+:\s*/,"")}`;
+    btn.onclick=()=>{save();current=i;render()};
+    tabs.appendChild(btn);
+  });
+}
+function renderScores(){
+  const grid=document.getElementById("scoreGrid");
+  grid.innerHTML="";
+  let allC=0, allT=0;
+  batches.forEach((b,bi)=>{
+    const s=scoreBatch(bi,false);
+    allC+=s.correct; allT+=s.total;
+    const box=document.createElement("div");
+    box.className="score-box";
+    box.innerHTML=`<strong>${s.correct}/${s.total}</strong><span>Page ${bi+1}</span>`;
+    grid.appendChild(box);
+  });
+  const box=document.createElement("div");
+  box.className="score-box";
+  box.innerHTML=`<strong>${allC}/${allT}</strong><span>Total</span>`;
+  grid.appendChild(box);
+}
+function renderQuiz(){
+  const area=document.getElementById("quizArea");
+  const b=batches[current];
+  area.innerHTML=`<h2>${b.title}</h2><p class="subtitle">${b.subtitle}</p>`;
+  b.questions.forEach((q,qi)=>{
+    const div=document.createElement("div");
+    div.className="q-card";
+    div.innerHTML=`
+      <div class="q-top">
+        <div class="q-num">${qi+1}</div>
+        <div class="q-text">${q.question}</div>
+        <span class="tag">${q.category}</span>
+      </div>
+      <div class="answer-line">
+        <input id="${ansId(current,qi)}" type="text" placeholder="Type your answer here">
+        <button class="mark-one dark" onclick="markOne(${current},${qi})">Mark</button>
+      </div>
+      <div id="${fbId(current,qi)}" class="q-feedback"></div>`;
+    area.appendChild(div);
+  });
+}
+function render(){renderTabs();renderQuiz();load();renderScores();}
+function markOne(bi,qi){
+  const q=batches[bi].questions[qi];
+  const input=document.getElementById(ansId(bi,qi));
+  const fb=document.getElementById(fbId(bi,qi));
+  const key=id(bi,qi);
+  const val=input.value;
+  let ok = manualMarks[key] === true || isCorrect(val,q.answers);
+  if(!val.trim() && manualMarks[key] !== true){
+    fb.className="q-feedback blank";
+    fb.innerHTML=`<strong>Blank.</strong> Model answer: ${q.model}${manualButtons(bi,qi)}`;
+    return false;
+  }
+  if(ok){
+    fb.className="q-feedback correct";
+    fb.innerHTML=`<strong>Correct.</strong> Model answer: ${q.model}${manualButtons(bi,qi)}`;
+    return true;
+  }
+  fb.className="q-feedback wrong";
+  fb.innerHTML=`<strong>Incorrect / too vague.</strong> Model answer: ${q.model}${manualButtons(bi,qi)}`;
+  return false;
+}
+function manualButtons(bi,qi){
+  return `<div class="manual">
+    <button class="light" onclick="manualSet(${bi},${qi},true)">Teacher accept</button>
+    <button class="light" onclick="manualSet(${bi},${qi},false)">Teacher reject</button>
+  </div>`;
+}
+function manualSet(bi,qi,val){
+  manualMarks[id(bi,qi)] = val;
+  markOne(bi,qi);
+  renderScores();
+  save();
+}
+function scoreBatch(bi,show){
+  let correct=0,total=batches[bi].questions.length;
+  batches[bi].questions.forEach((q,qi)=>{
+    const el=document.getElementById(ansId(bi,qi));
+    const saved=JSON.parse(localStorage.getItem("bsQuizData")||"{}").answers || {};
+    const val=el?el.value:(saved[ansId(bi,qi)]||"");
+    if(manualMarks[id(bi,qi)] === true || isCorrect(val,q.answers)) correct++;
+    if(show && el) markOne(bi,qi);
+  });
+  return {correct,total,percentage:Math.round(correct/total*100)};
+}
+function markCurrentBatch(){
+  const s=scoreBatch(current,true);
+  feedback(s,`Page ${current+1}`);
+  renderScores(); save();
+}
+function markAllBatches(){
+  let correct=0,total=0;
+  batches.forEach((_,bi)=>{const s=scoreBatch(bi,bi===current);correct+=s.correct;total+=s.total;});
+  feedback({correct,total,percentage:Math.round(correct/total*100)},"Full quiz");
+  renderScores(); save();
+}
+function feedback(s,label){
+  let msg="";
+  if(s.percentage>=85) msg="Excellent. Strong recall and application. Move to DBE paragraph answers and essay planning.";
+  else if(s.percentage>=70) msg="Good. Content is mostly known. Polish DBE wording and fix weak categories.";
+  else if(s.percentage>=50) msg="Developing. Use daily short-answer drilling and correct vague answers.";
+  else msg="At risk. Reteach core concepts before full essay practice.";
+  document.getElementById("overallFeedback").innerHTML=`<strong>${label}: ${s.correct}/${s.total} (${s.percentage}%)</strong><br>${msg}<br><span class="small">Green = accepted, Red = incorrect/vague, Yellow = blank.</span>`;
+}
+function showMemo(){
+  batches[current].questions.forEach((q,qi)=>{
+    const fb=document.getElementById(fbId(current,qi));
+    fb.className="q-feedback blank";
+    fb.innerHTML=`<strong>Model answer:</strong> ${q.model}${manualButtons(current,qi)}`;
+  });
+}
+function save(){
+  const data={studentName:studentName.value,className:className.value,teacherName:teacherName.value,answers:{},manualMarks};
+  document.querySelectorAll("input[id^='ans-']").forEach(i=>data.answers[i.id]=i.value);
+  localStorage.setItem("bsQuizData",JSON.stringify(data));
+}
+function load(){
+  const data=JSON.parse(localStorage.getItem("bsQuizData")||"{}");
+  if(data.studentName) studentName.value=data.studentName;
+  if(data.className) className.value=data.className;
+  if(data.teacherName) teacherName.value=data.teacherName;
+  manualMarks=data.manualMarks || {};
+  Object.entries(data.answers||{}).forEach(([k,v])=>{const el=document.getElementById(k); if(el) el.value=v;});
+}
+function resetQuiz(){
+  if(!confirm("Reset all answers?")) return;
+  localStorage.removeItem("bsQuizData"); manualMarks={};
+  document.querySelectorAll("input").forEach(i=>i.value="");
+  document.querySelectorAll(".q-feedback").forEach(f=>{f.className="q-feedback";f.innerHTML=""});
+  overallFeedback.textContent="Complete a page and click “Mark current page”.";
+  renderScores();
+}
+function downloadCSV(){
+  save();
+  const rows=[["Student",studentName.value],["Class",className.value],["Teacher",teacherName.value],[],["Page","Question","Category","Student answer","Model answer","Mark"]];
+  batches.forEach((b,bi)=>{
+    b.questions.forEach((q,qi)=>{
+      const el=document.getElementById(ansId(bi,qi));
+      const val=el?el.value:"";
+      const mark=(manualMarks[id(bi,qi)]===true || isCorrect(val,q.answers))?1:0;
+      rows.push([bi+1, qi+1, q.category, val, q.model, mark]);
+    });
+  });
+  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="business-studies-quiz-results.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+document.addEventListener("input",e=>{if(e.target.matches("input")) save();});
+render();
+</script>
+</body>
+</html>
